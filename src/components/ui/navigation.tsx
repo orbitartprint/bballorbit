@@ -4,10 +4,7 @@ import { ExternalLink, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logoImg from "@/assets/basketball-orbit-logo-display.webp";
 
-const Navigation = ({ signupUrl, practicePlannerUrl = "https://app.bballorbit.com/" }: {
-  signupUrl?: string;
-  practicePlannerUrl?: string;
-}) => {
+const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -35,17 +32,12 @@ const Navigation = ({ signupUrl, practicePlannerUrl = "https://app.bballorbit.co
     { name: "Home", path: "/" },
     { name: "Drill Library", path: "/drills" },
     { name: "Blog", path: "/blog" },
-    { name: "Practice Planner", href: practicePlannerUrl },
+    { name: "Practice Planner", href: "https://app.bballorbit.com/" },
     { name: "About", path: "/about" },
   ] as const;
 
   const currentPath = location.pathname.replace(/\/+$/, "") || "/";
   const isActive = (path: string) => currentPath === path || (path !== "/" && currentPath.startsWith(`${path}/`));
-  const primaryLink = (onClick?: () => void) => signupUrl ? (
-    <a href={signupUrl} referrerPolicy="no-referrer" onClick={onClick}>Start free</a>
-  ) : (
-    <Link to="/resources" onClick={onClick}>Get Free Drills</Link>
-  );
 
   return (
     <nav className="fixed top-0 w-full bg-background/95 backdrop-blur-sm border-b border-border z-50">
@@ -104,7 +96,7 @@ const Navigation = ({ signupUrl, practicePlannerUrl = "https://app.bballorbit.co
               asChild
               className="shadow-orange"
             >
-              {primaryLink()}
+              <Link to="/resources">Get Free Drills</Link>
             </Button>
           </div>
 
@@ -166,7 +158,7 @@ const Navigation = ({ signupUrl, practicePlannerUrl = "https://app.bballorbit.co
                 asChild
                 className="w-fit shadow-orange"
               >
-                {primaryLink(() => setIsMenuOpen(false))}
+                <Link to="/resources" onClick={() => setIsMenuOpen(false)}>Get Free Drills</Link>
               </Button>
             </div>
           </div>
