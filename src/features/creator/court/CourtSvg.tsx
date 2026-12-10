@@ -1,8 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { forwardRef, useRef, type PointerEvent } from "react";
+import { forwardRef, useId, useRef, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 import type { ActionPointRole, ActionShape as DiagramActionShape, ActionType, DiagramAction, DiagramBall, DiagramPhase, Player, Point, Selection, SelectionItem } from "../types";
 import { buildArcPath, getCourtView } from "./courtGeometry";
+import { CourtParquetPattern } from "./CourtParquetPattern";
+import { isParquetTheme, parquetColors } from "./courtParquetPalette";
 import { CourtImage } from "./CourtImage";
 import type { CourtSize, CourtTemplate, CourtTheme } from "../types";
 
@@ -78,8 +80,14 @@ export const courtThemeStyles: Record<CourtTheme, { background: string; fill: st
     mutedLine: "#fff8eb99",
   },
   hardwood: {
-    background: "#ecd19a",
+    background: parquetColors.hardwood.frame,
     fill: "url(#creator-hardwood)",
+    line: "#fff8eb",
+    mutedLine: "#fff8eb99",
+  },
+  "matte-ash": {
+    background: parquetColors["matte-ash"].frame,
+    fill: "url(#creator-matte-ash)",
     line: "#fff8eb",
     mutedLine: "#fff8eb99",
   },
@@ -90,7 +98,7 @@ export const courtThemeStyles: Record<CourtTheme, { background: string; fill: st
     mutedLine: "#94a3b8",
   },
   "gray-wood": {
-    background: "#e5e7eb",
+    background: parquetColors["gray-wood"].frame,
     fill: "url(#creator-gray-wood)",
     line: "#f8fafc",
     mutedLine: "#f8fafc99",
@@ -173,7 +181,11 @@ export const CourtSvg = forwardRef<SVGSVGElement, CourtSvgProps>(
     const displaySelection = interactive ? selection : null;
     const view = getCourtView(template, size, margin);
     const visualScale = clampElementScale(elementScale);
+    const definitionSuffix = useId().replace(/:/g, "");
+    const parquetTheme = isParquetTheme(theme) ? theme : null;
+    const parquetPatternId = parquetTheme ? `creator-${parquetTheme}-${definitionSuffix}` : null;
     const themeStyle = getCourtThemeStyle(theme);
+    const courtFill = parquetPatternId ? `url(#${parquetPatternId})` : themeStyle.fill;
     const lineColor = themeStyle.line;
     const mutedLineColor = themeStyle.mutedLine;
     const background = themeStyle.background;
@@ -338,36 +350,7 @@ export const CourtSvg = forwardRef<SVGSVGElement, CourtSvgProps>(
           <marker id="creator-arrow-green" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto">
             <path d="M 0 0 L 5 2.5 L 0 5 z" fill="#16a34a" />
           </marker>
-          <pattern id="creator-hardwood" width="22" height="84" patternUnits="userSpaceOnUse" patternTransform={verticalCourt ? "rotate(90)" : undefined}>
-            <rect width="22" height="84" fill="#f1d9a8" />
-            <rect x="0" y="0" width="2.75" height="84" fill="#f7e5bd" opacity="0.36" />
-            <rect x="2.75" y="0" width="2.75" height="84" fill="#edcf97" opacity="0.28" />
-            <rect x="5.5" y="0" width="2.75" height="84" fill="#f4dfb2" opacity="0.32" />
-            <rect x="8.25" y="0" width="2.75" height="84" fill="#eecf98" opacity="0.24" />
-            <rect x="11" y="0" width="2.75" height="84" fill="#f8e9c4" opacity="0.3" />
-            <rect x="13.75" y="0" width="2.75" height="84" fill="#ebca91" opacity="0.22" />
-            <rect x="16.5" y="0" width="2.75" height="84" fill="#f3ddb0" opacity="0.3" />
-            <rect x="19.25" y="0" width="2.75" height="84" fill="#f6e6bf" opacity="0.26" />
-            <path d="M 2.75 0 V 84 M 5.5 0 V 84 M 8.25 0 V 84 M 11 0 V 84 M 13.75 0 V 84 M 16.5 0 V 84 M 19.25 0 V 84" stroke="#a66d32" strokeOpacity="0.1" strokeWidth="0.055" />
-            <path d="M 0 29 H 2.75 M 2.75 55 H 5.5 M 5.5 36 H 8.25 M 8.25 70 H 11 M 11 25 H 13.75 M 13.75 49 H 16.5 M 16.5 33 H 19.25 M 19.25 64 H 22" stroke="#a66d32" strokeOpacity="0.075" strokeWidth="0.05" />
-            <path d="M 1.1 5 V 79 M 4.05 9 V 82 M 6.92 2 V 75 M 9.58 12 V 83 M 12.45 6 V 77 M 15.22 0 V 71 M 18.18 11 V 84 M 20.82 4 V 76" stroke="#fff5db" strokeOpacity="0.13" strokeWidth="0.04" />
-            <path d="M 1.82 0 V 84 M 4.72 3 V 77 M 7.62 10 V 84 M 10.24 0 V 69 M 13.14 8 V 84 M 15.92 6 V 80 M 18.92 0 V 73 M 21.42 13 V 84" stroke="#b98243" strokeOpacity="0.045" strokeWidth="0.04" />
-          </pattern>
-          <pattern id="creator-gray-wood" width="22" height="84" patternUnits="userSpaceOnUse" patternTransform={verticalCourt ? "rotate(90)" : undefined}>
-            <rect width="22" height="84" fill="#d7d8d2" />
-            <rect x="0" y="0" width="2.75" height="84" fill="#ebe6d8" opacity="0.28" />
-            <rect x="2.75" y="0" width="2.75" height="84" fill="#c8c9c1" opacity="0.22" />
-            <rect x="5.5" y="0" width="2.75" height="84" fill="#dedbd0" opacity="0.25" />
-            <rect x="8.25" y="0" width="2.75" height="84" fill="#cdcbc2" opacity="0.2" />
-            <rect x="11" y="0" width="2.75" height="84" fill="#eee9dc" opacity="0.24" />
-            <rect x="13.75" y="0" width="2.75" height="84" fill="#c7c8c0" opacity="0.2" />
-            <rect x="16.5" y="0" width="2.75" height="84" fill="#dfddd4" opacity="0.24" />
-            <rect x="19.25" y="0" width="2.75" height="84" fill="#e8e4d8" opacity="0.22" />
-            <path d="M 2.75 0 V 84 M 5.5 0 V 84 M 8.25 0 V 84 M 11 0 V 84 M 13.75 0 V 84 M 16.5 0 V 84 M 19.25 0 V 84" stroke="#6f7670" strokeOpacity="0.08" strokeWidth="0.055" />
-            <path d="M 0 27 H 2.75 M 2.75 58 H 5.5 M 5.5 34 H 8.25 M 8.25 71 H 11 M 11 22 H 13.75 M 13.75 52 H 16.5 M 16.5 31 H 19.25 M 19.25 65 H 22" stroke="#6f7670" strokeOpacity="0.065" strokeWidth="0.05" />
-            <path d="M 1.08 7 V 82 M 4.02 0 V 73 M 6.82 11 V 84 M 9.55 4 V 77 M 12.42 13 V 84 M 15.24 6 V 81 M 18.12 0 V 72 M 20.86 10 V 84" stroke="#f8faf3" strokeOpacity="0.1" strokeWidth="0.04" />
-            <path d="M 1.78 2 V 78 M 4.78 10 V 84 M 7.54 0 V 68 M 10.34 9 V 84 M 13.2 0 V 74 M 15.86 12 V 84 M 18.84 4 V 79 M 21.36 0 V 70" stroke="#747a74" strokeOpacity="0.04" strokeWidth="0.04" />
-          </pattern>
+          {parquetTheme && parquetPatternId && <CourtParquetPattern id={parquetPatternId} theme={parquetTheme} alignWithCourtLength />}
         </defs>
 
         {fillViewportBackground && (
@@ -386,7 +369,7 @@ export const CourtSvg = forwardRef<SVGSVGElement, CourtSvgProps>(
             y={-view.width / 2}
             width={view.length}
             height={view.width}
-            fill={themeStyle.fill}
+            fill={courtFill}
             stroke={lineColor}
             strokeWidth={0.2}
           />

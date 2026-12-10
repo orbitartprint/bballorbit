@@ -4,7 +4,7 @@ export type CourtTemplate = "nba" | "ncaa" | "fiba" | "high-school";
 
 export type CourtSize = "half" | "full-vertical" | "full-horizontal";
 
-export type CourtTheme = "clean" | "wood" | "hardwood" | "gray" | "gray-wood";
+export type CourtTheme = "clean" | "wood" | "hardwood" | "matte-ash" | "gray" | "gray-wood";
 
 export type CreatorMode = "draw" | "animate" | "notes" | "output";
 

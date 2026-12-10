@@ -87,6 +87,22 @@ test("public Drill Library loads independently of login state and reports fallba
       }
     });
 
+    await t.test("renders the three parquet themes lengthwise in every court orientation", async () => {
+      const { parsePublicDrills } = await server.ssrLoadModule("/src/data/publicDrills.ts");
+      const { CourtSvg } = await server.ssrLoadModule("/src/features/creator/court/CourtSvg.tsx");
+      for (const theme of ["hardwood", "matte-ash", "gray-wood"]) {
+        for (const size of ["half", "full-vertical", "full-horizontal"]) {
+          const source = { ...row, cached_payload: { diagramDocument: {
+            court: { template: "fiba", size, theme }, phases: [{ id: "setup" }],
+          } } };
+          const { diagram } = parsePublicDrills([source])[0];
+          assert.equal(diagram?.court.theme, theme);
+          const markup = renderToStaticMarkup(createElement(CourtSvg, { ...diagram.court, phase: diagram.phases[0], interactive: false }));
+          assert.match(markup, /patternTransform="rotate\(90\)"/);
+        }
+      }
+    });
+
     await t.test("requests only published drills with the public key, without cookies or cached responses", async () => {
       let calls = 0;
       globalThis.fetch = async (url, options) => {

@@ -38,7 +38,7 @@ const phaseSchema = z.object({
 const documentSchema = z.object({
   court: z.object({
     template: z.enum(["nba", "ncaa", "fiba", "high-school"]), size: z.enum(["half", "full-vertical", "full-horizontal"]),
-    theme: z.enum(["clean", "wood", "hardwood", "gray", "gray-wood"]), showGrid: z.boolean().default(false),
+    theme: z.enum(["clean", "wood", "hardwood", "matte-ash", "gray", "gray-wood"]), showGrid: z.boolean().default(false),
     margin: z.number().optional(), elementScale: z.number().optional(),
   }),
   phases: z.array(phaseSchema).min(1),
