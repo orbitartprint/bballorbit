@@ -1,4 +1,7 @@
 import { z } from "zod";
+import parquetPreviewVersions from "./publicDrillPreviewVersions.json";
+
+const refreshedPreviewVersions = new Set(parquetPreviewVersions);
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/config";
 import { parsePublicDiagram } from "@/features/creator/publicDiagram";
 import type { DiagramState } from "@/features/creator/types";
@@ -63,11 +66,14 @@ const mapPublicPage = (value: unknown): PublicDrill | null => {
   const coaching = coachingSchema.parse(payload.coaching ?? {});
   const description = payload.description?.trim() || row.seo_description?.trim() || "";
   const tags = dedupe([...categories.map((category) => category.label), ...payload.tags]);
+  const regeneratedThumbnail = refreshedPreviewVersions.has(row.version_id)
+    ? "/drill-previews/" + row.version_id + ".png"
+    : null;
   return {
     id: payload.libraryItemId, versionId: payload.versionId, slug: payload.slug, title: payload.title,
     description, descriptionDocument: payload.descriptionDocument ?? null, excerpt: payload.excerpt?.trim() || description.slice(0, 240),
     tags, categories,
-    thumbnailUrl: storageUrl(payload.thumbnailPath ?? row.thumbnail_path), courtScope: payload.courtScope ?? null,
+    thumbnailUrl: regeneratedThumbnail ?? storageUrl(payload.thumbnailPath ?? row.thumbnail_path), courtScope: payload.courtScope ?? null,
     playerCountMin: payload.playerCountMin ?? null, difficulty: payload.difficulty ?? null,
     ageGroup: payload.ageGroup ?? null, practiceSectionType: payload.practiceSectionType ?? null,
     phases: payload.phases ?? [],
